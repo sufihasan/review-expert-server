@@ -65,6 +65,23 @@ async function run() {
         // review api start
         // ----------------
 
+
+
+        // get reviews using user user email (myreviews)
+        app.get('/reviews/myReviews', async (req, res) => {
+            const email = req.query.email;
+            console.log(email);
+            const query = {};
+            if (email) {
+                query.reviewerEmail = email;
+            }
+
+            console.log(query);
+
+            const result = await reviewsCollection.find(query).sort({ _id: -1 }).toArray();
+            res.send(result);
+        })
+
         // get reviews for service
         app.get('/reviews/:id', async (req, res) => {
             const id = req.params.id;
@@ -74,6 +91,8 @@ async function run() {
             res.send(result);
 
         })
+
+
 
         // add review
         app.post('/reviews', async (req, res) => {
