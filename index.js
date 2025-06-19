@@ -39,8 +39,28 @@ async function run() {
         //---------------
 
         app.get('/services', async (req, res) => {
+            console.log('on services');
             const result = await servicesCollection.find().toArray();
             res.send(result);
+        })
+
+        // for get Myservice by user email
+        app.get('/services/myService', async (req, res) => {
+            const email = req.query.email;
+            const query = {};
+            if (email) {
+                query.userEmail = email;
+            }
+            console.log(query);
+
+            if (!email) {
+                return res.status(403).send({ access: 'forbidden' });
+            }
+
+
+            const result = await servicesCollection.find(query).toArray();
+            res.send(result);
+
         })
 
         app.get('/services/:id', async (req, res) => {
@@ -60,6 +80,28 @@ async function run() {
             res.send(result);
         })
 
+        // update myservice by id
+        app.patch('/services/:id', async (req, res) => {
+            const id = req.params.id;
+            console.log(id);
+            const updatedService = req.body;
+            const filter = { _id: new ObjectId(id) };
+            const updateDoc = {
+                $set: updatedService
+            }
+
+            const result = await servicesCollection.updateOne(filter, updateDoc);
+            res.send(result);
+        })
+
+        // delete one service by id
+        app.delete('/services/:id', async (req, res) => {
+            const id = req.params.id;
+            const query = { _id: new ObjectId(id) }
+            const result = await servicesCollection.deleteOne(query);
+            res.send(result);
+        })
+
 
         // ----------------
         // review api start
@@ -70,13 +112,13 @@ async function run() {
         // get reviews using user user email (myreviews)
         app.get('/reviews/myReviews', async (req, res) => {
             const email = req.query.email;
-            console.log(email);
+            // console.log(email);
             const query = {};
             if (email) {
                 query.reviewerEmail = email;
             }
 
-            console.log(query);
+            // console.log(query);
 
             const result = await reviewsCollection.find(query).sort({ _id: -1 }).toArray();
             res.send(result);
