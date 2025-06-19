@@ -99,7 +99,19 @@ async function run() {
             res.send(result);
         })
 
+        app.patch('/reviews/:id', async (req, res) => {
+            const id = req.params.id;
+            console.log(id);
+            const updatedReview = req.body;
+            const filter = { _id: new ObjectId(id) };
+            const updateDoc = {
+                $set: updatedReview
+            }
 
+            const result = await reviewsCollection.updateOne(filter, updateDoc);
+            res.send(result);
+
+        })
 
         // add review
         app.post('/reviews', async (req, res) => {
