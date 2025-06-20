@@ -32,6 +32,7 @@ async function run() {
 
         const servicesCollection = client.db('serviceDB').collection('services');
         const reviewsCollection = client.db('serviceDB').collection('reviews');
+        const usersCollection = client.db('serviceDB').collection('users');
 
 
         //---------------
@@ -112,6 +113,11 @@ async function run() {
         // review api start
         // ----------------
 
+        app.get('/summary', async (req, res) => {
+            const totalServices = await servicesCollection.countDocuments();
+            const totalReviews = await reviewsCollection.countDocuments();
+            res.send({ totalServices, totalReviews });
+        });
 
 
         // get reviews using user user email (myreviews)
@@ -165,6 +171,22 @@ async function run() {
             const newReview = req.body;
             // console.log(newReview);
             const result = await reviewsCollection.insertOne(newReview);
+            res.send(result);
+        })
+
+
+        // user api
+
+        app.post('/users', async (req, res) => {
+            const newUser = req.body;
+            //find email already exists
+            const existingUser = await usersCollection.findOne({ email: newUser.email });
+
+            if (existingUser) {
+                //if User already exists
+                return res.status(200).send({ message: 'User already exists', user: existingUser });
+            }
+            const result = await usersCollection.insertOne(newUser);
             res.send(result);
         })
 
