@@ -116,7 +116,8 @@ async function run() {
         app.get('/summary', async (req, res) => {
             const totalServices = await servicesCollection.countDocuments();
             const totalReviews = await reviewsCollection.countDocuments();
-            res.send({ totalServices, totalReviews });
+            const totalUsers = await usersCollection.countDocuments();
+            res.send({ totalServices, totalReviews, totalUsers });
         });
 
 
