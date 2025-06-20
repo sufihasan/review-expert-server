@@ -63,6 +63,11 @@ async function run() {
 
         })
 
+        app.get('/services/featured', async (req, res) => {
+            const result = await servicesCollection.find().sort({ _id: -1 }).limit(6).toArray();
+            res.send(result);
+        })
+
         app.get('/services/:id', async (req, res) => {
             // console.log(req.params.id);
             const id = req.params.id;
