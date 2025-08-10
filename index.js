@@ -65,7 +65,7 @@ async function run() {
         })
 
         app.get('/services/featured', async (req, res) => {
-            const result = await servicesCollection.find().sort({ _id: -1 }).limit(6).toArray();
+            const result = await servicesCollection.find().sort({ _id: -1 }).limit(4).toArray();
             res.send(result);
         })
 
